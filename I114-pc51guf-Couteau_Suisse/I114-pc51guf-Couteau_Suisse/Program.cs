@@ -45,6 +45,7 @@ namespace I114_pc51guf_Couteau_Suisse
                         Console.WriteLine("5. Binaire à Octal.");
                         Console.WriteLine("6. Binaire à Décimal.");
                         Console.Write("Votre choix: ");
+                        Console.WriteLine(ChangerBase());
                         break;
                     case "3":
                         Console.WriteLine("Fonction pas encore ajouté, veuillez réessayer");
@@ -190,6 +191,118 @@ namespace I114_pc51guf_Couteau_Suisse
             }
 
             return phrase;
+        }
+
+        public static string ChangerBase()
+        {
+            int valeuruser;
+
+            double var1;
+            string var2 = "";
+            double var3 = 0;
+
+            int i = 0;
+
+            int truevaleur;
+
+            string resultat;
+
+            int choixuser = Convert.ToInt32(TryToParse(Console.ReadLine()));
+
+            if (choixuser <= 0 || choixuser >= 7)
+            {
+                return "Valeur invalide veuillez réessayer";
+            }
+
+            Console.Write("Veuillez entrer une valeur dans la base choisi pour la changer dans l'autre base choisi:");
+
+            valeuruser = Convert.ToInt32(TryToParse(Console.ReadLine()));
+
+            foreach (char number in valeuruser.ToString())
+            {
+                truevaleur = number - '0';
+
+                if (truevaleur >= (choixuser == 3 || choixuser == 4 ? 8 : (choixuser == 5 || choixuser == 6 ? 2 : 10)))
+                {
+                    return "Valeur invalide, Veuillez réessayer.";
+                }
+            }
+
+            var1 = valeuruser;
+
+            switch (choixuser)
+            {
+
+                case 1:// 10 -> 2
+                    while (var1 > 0)
+                    {
+                        var2 += var1 % 2;
+                        var1 = (var1 - (var1 % 2)) / 2;
+                    }
+                    resultat = String.Concat(var2.Reverse());
+                    return resultat;
+                case 2:// 10 -> 8
+                    while (var1 > 0)
+                    {
+                        var2 += var1 % 8;
+                        var1 = (var1 - (var1 % 8)) / 8;
+                    }
+                    resultat = String.Concat(var2.Reverse());
+                    return resultat;
+                case 3:// 8  -> 2
+                    foreach (int number in var1.ToString().Reverse())
+                    {
+                        truevaleur = number - '0';
+
+                        var3 += truevaleur * Math.Pow(8, i);
+                        i++;
+                    }
+                    var1 = var3;
+                    while (var1 > 0)
+                    {
+                        var2 += var1 % 2;
+                        var1 = (var1 - (var1 % 2)) / 2;
+                    }
+                    resultat = String.Concat(var2.Reverse());
+                    return resultat;
+                case 4:// 8  -> 10
+                    foreach (int number in valeuruser.ToString().Reverse())
+                    {
+                        truevaleur = number - '0';
+
+                        var3 += truevaleur * Math.Pow(8, i);
+                        i++;
+                    }
+                    return var3.ToString();
+                case 5:// 2  -> 8
+                    foreach (int number in var1.ToString().Reverse())
+                    {
+                        truevaleur = number - '0';
+
+                        var3 += truevaleur * Math.Pow(2, i);
+
+                        i++;
+                    }
+                    var1 = var3;
+                    while (var1 > 0)
+                    {
+                        var2 += var1 % 8;
+                        var1 = (var1 - (var1 % 8)) / 8;
+                    }
+                    resultat = String.Concat(var2.Reverse());
+                    return resultat;
+                case 6:// 2  -> 10
+                    foreach (int number in valeuruser.ToString().Reverse())
+                    {
+                        truevaleur = number - '0';
+
+                        var3 += truevaleur * Math.Pow(2, i);
+                        i++;
+                    }
+                    return var3.ToString();
+                default:
+                    return "Valeur invalide veuillez réessayer";
+            }
         }
 
         public static string TryToParse(string user)
