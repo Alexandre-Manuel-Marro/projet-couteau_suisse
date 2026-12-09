@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -20,10 +21,10 @@ namespace I114_pc51guf_Couteau_Suisse
 
             do
             {
-                Console.WriteLine("==========Couteau_Suisse==========");
+                Console.WriteLine("\n==========Couteau_Suisse==========");
                 Console.WriteLine("1. Transformer une phrase en morse.");
                 Console.WriteLine("2. Transformer un chiffre d'une base à une autre.");
-                Console.WriteLine("3. W.I.P");
+                Console.WriteLine("3. Stéganographie.");
                 Console.Write("Votre choix: ");
 
                 choix = TryToParse(Console.ReadLine());
@@ -48,7 +49,11 @@ namespace I114_pc51guf_Couteau_Suisse
                         Console.WriteLine(ChangerBase());
                         break;
                     case "3":
-                        Console.WriteLine("Fonction pas encore ajouté, veuillez réessayer");
+                        Console.WriteLine("==========Choix des bases==========");
+                        Console.WriteLine("1. Encoder (Cacher un message).");
+                        Console.WriteLine("2. Décoder (Extraire un message caché).");
+                        Console.Write("Votre choix: ");
+                        Steganographie();
                         break;
                     default:
                         Console.WriteLine("Valeur invalide, veuillez réessayer");
@@ -303,6 +308,259 @@ namespace I114_pc51guf_Couteau_Suisse
                 default:
                     return "Valeur invalide veuillez réessayer";
             }
+        }
+
+        public static void Steganographie()
+        {
+            string porteur;
+
+            string message;
+
+            string messageCache = "";
+
+            string text;
+
+            string dechiffre;
+
+            string file;
+
+            string morse;
+
+            string path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+
+            int choixuser = Convert.ToInt32(TryToParse(Console.ReadLine()));
+
+            switch (choixuser)
+            {
+                case 1:
+                    Console.WriteLine("Texte porteur (ce que l'on verra) :");
+                    porteur = Console.ReadLine();
+                    Console.WriteLine("Message secret à cacher (A-Z et espace) :");
+                    message = Console.ReadLine();
+                    if (porteur.Length < message.Length)
+                    {
+                        Console.WriteLine("Le texte porteur est trop court, veuillez réessayer");
+                    } 
+                    else
+                    {
+                        morse = TransformerMorse(message.ToUpper());
+
+                        messageCache = MorseSecret(morse) + porteur;
+
+                        using (StreamWriter outputFile = new StreamWriter(Path.Combine(path, "stegano.txt")))
+                        {
+                            outputFile.WriteLine(messageCache);
+                        }
+
+                        Console.WriteLine("Le texte avec stéganographie a été sauvegardé dans le fichier stegano.txt");
+                        Console.WriteLine(path);
+                    }
+                        break;
+                case 2:
+                    Console.WriteLine("Après avoir mis le fichier dans le bon dossier, insérer le nom du fichier:");
+
+                    file = Console.ReadLine();
+
+                    StreamReader reader = new StreamReader(Path.Combine(path, file));
+
+                    text = reader.ReadToEnd();
+
+                    dechiffre = FormerPhrase(Decoder(text));
+
+                    Console.WriteLine(dechiffre);
+
+                    break;
+                default:
+                    Console.WriteLine("Valeur invalide, veuillez réessayer");
+                    break;
+            }
+        }
+
+        public static string MorseSecret(string morse)
+        {
+            string phrase = "";
+
+            foreach (char letter in morse)
+            {
+                switch (letter)
+                {
+                    case '.':
+                        phrase += "\u200B";
+                        break;
+                    case '-':
+                        phrase += "\u200C";
+                        break;
+                    case ' ':
+                        phrase += "\u200D";
+                        break;
+                    case '/':
+                        phrase += "\u2060";
+                        break;
+                    default:
+                        phrase += "";
+                        break;
+                }
+            }
+
+            return phrase;
+        }
+
+        public static string Decoder(string morse)
+        {
+            string phrase = "";
+
+            foreach (char letter in morse)
+            {
+                switch (letter)
+                {
+                    case '\u200B':
+                        phrase += ".";
+                        break;
+                    case '\u200C':
+                        phrase += "-";
+                        break;
+                    case '\u200D':
+                        phrase += " ";
+                        break;
+                    case '\u2060':
+                        phrase += "/";
+                        break;
+                    default:
+                        phrase += "";
+                        break;
+                }
+            }
+
+            return phrase;
+        }
+
+        static string FormerPhrase(string valueUser)
+        {
+            string phrase = "";
+            string phrasetrad = "";
+
+            foreach (char letter in valueUser)
+            {
+                switch (letter)
+                {
+                    case ' ':
+                        phrasetrad += Demorser(phrase);
+                        phrase = "";
+                        break;
+                    case '/':
+                        phrasetrad += " ";
+                        phrase = "";
+                        break;
+                    default:
+                        phrase += letter;
+                        break;
+                }
+            }
+
+            phrasetrad += Demorser(phrase);
+            phrase = "";
+
+            if (phrasetrad == "")
+            {
+                phrasetrad = "Valeur vide, rien n'est caché.";
+            }
+
+            return phrasetrad;
+        }
+
+        static string Demorser(string valueUser)
+        {
+            string mot = "";
+
+            switch (valueUser)
+            {
+                case ".-":
+                    mot += "A";
+                    break;
+                case "-...":
+                    mot += "B";
+                    break;
+                case "-.-.":
+                    mot += "C";
+                    break;
+                case "-..":
+                    mot += "D";
+                    break;
+                case ".":
+                    mot += "E";
+                    break;
+                case "..-.":
+                    mot += "F";
+                    break;
+                case "--.":
+                    mot += "G";
+                    break;
+                case "....":
+                    mot += "H";
+                    break;
+                case "..":
+                    mot += "I";
+                    break;
+                case ".---":
+                    mot += "J";
+                    break;
+                case "-.-":
+                    mot += "K";
+                    break;
+                case ".-..":
+                    mot += "L";
+                    break;
+                case "--":
+                    mot += "M";
+                    break;
+                case "-.":
+                    mot += "N";
+                    break;
+                case "---":
+                    mot += "O";
+                    break;
+                case ".--.":
+                    mot += "P";
+                    break;
+                case "--.-":
+                    mot += "Q";
+                    break;
+                case ".-.":
+                    mot += "R";
+                    break;
+                case "...":
+                    mot += "S";
+                    break;
+                case "-":
+                    mot += "T";
+                    break;
+                case "..-":
+                    mot += "U";
+                    break;
+                case "...-":
+                    mot += "V";
+                    break;
+                case ".--":
+                    mot += "W";
+                    break;
+                case "-..-":
+                    mot += "X";
+                    break;
+                case "-.--":
+                    mot += "Y";
+                    break;
+                case "--..":
+                    mot += "Z";
+                    break;
+                case "/":
+                    mot += " ";
+                    break;
+                default:
+                    mot += "";
+                    break;
+            }
+
+            return mot;
         }
 
         public static string TryToParse(string user)

@@ -1,0 +1,33 @@
+déclaration des variables
+
+écrire titre menu
+ecrire choix menu 1
+ecrire choix menu 2
+ecrire choix menu 3
+entrer le choix et lire réponse
+
+switch (reponse)
+	case 1
+		morse();
+		break;
+	case 2
+		bases();
+		break;
+	case 3
+		écrire titre et choix
+		steganographie();
+		break;
+	default
+		ecrire "valeur invalide"
+		break;
+
+fonction steganographie()
+	lire choix
+	switch (choix)
+		case 1
+			Texte porteur et message à cacher
+			si porteur trop court "invalide"
+			mettre message dans .txt
+		case 2
+			choix .txt
+			écrire message caché
