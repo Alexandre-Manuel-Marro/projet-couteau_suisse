@@ -10,34 +10,47 @@ namespace I114_pc51guf_Couteau_Suisse
 {
     internal class Program
     {
-        /////////////////Déclaration variables
-        
-
+        /// <summary>
+        /// Programme principale
+        /// </summary>
+        /// <param name="args"></param>
         static void Main(string[] args)
         {
-            string user;
-            string choix;
-            string phraseTransforme;
+            string user;                //phrase qui sera transformé en morse
+            string choix;               //choix de l'outil
+            string phraseTransforme;    //phrase en morse
 
+            //boucle pour continuer d'utiliser l'app
             do
             {
+                //écrire le titre et les choix
                 Console.WriteLine("\n==========Couteau_Suisse==========");
                 Console.WriteLine("1. Transformer une phrase en morse.");
                 Console.WriteLine("2. Transformer un chiffre d'une base à une autre.");
                 Console.WriteLine("3. Stéganographie.");
                 Console.Write("Votre choix: ");
 
+                //récuperer le choix
                 choix = TryToParse(Console.ReadLine());
 
+                //envoyer au bon endroit suivant le choix
                 switch (choix)
                 {
                     case "1":
+                        //demande à l'utilisateur la phrase qu'il veut transformer
                         Console.WriteLine("Veuillez écrire une phrase pour la transformer en morse. Tout caractère qui n'est pas un nombre ou une lettre sans accents (ou autres truc spécial, ex: ç) deviendra un '?'");
+
+                        //lire réponse
                         user = Console.ReadLine();
+
+                        //transformer la phrase
                         phraseTransforme = TransformerMorse(user.ToUpper());
+
+                        //écrire la phrase transformer
                         Console.WriteLine($"{phraseTransforme}");
                         break;
                     case "2":
+                        //écrire le titre et les choix
                         Console.WriteLine("==========Choix des bases==========");
                         Console.WriteLine("1. Décimal à Binaire.");
                         Console.WriteLine("2. Décimal à Octal.");
@@ -46,16 +59,22 @@ namespace I114_pc51guf_Couteau_Suisse
                         Console.WriteLine("5. Binaire à Octal.");
                         Console.WriteLine("6. Binaire à Décimal.");
                         Console.Write("Votre choix: ");
+
+                        //écrire le résultat
                         Console.WriteLine(ChangerBase());
                         break;
                     case "3":
+                        //écrire le titre et les choix
                         Console.WriteLine("==========Choix des bases==========");
                         Console.WriteLine("1. Encoder (Cacher un message).");
                         Console.WriteLine("2. Décoder (Extraire un message caché).");
                         Console.Write("Votre choix: ");
+
+                        //lancer le steganographe
                         Steganographie();
                         break;
                     default:
+                        //informer l'utilisateur que la valeur est invalide
                         Console.WriteLine("Valeur invalide, veuillez réessayer");
                         break;
                 }
@@ -63,12 +82,19 @@ namespace I114_pc51guf_Couteau_Suisse
             } while (true);
         }
 
+        /// <summary>
+        /// Transforme une phrase choisi par l'utilisateur en morse
+        /// </summary>
+        /// <param name="valueUser">phrase que l'utilisateur veut transformer en morse</param>
+        /// <returns>Une phrase transformé en morse</returns>
         static string TransformerMorse(string valueUser)
         {
-            string phrase = "";
+            string phrase = "";         //phrase transformé
 
+            //regarder chque lettre de la phrase
             foreach (char letter in valueUser)
             {
+                //écrire la lettre en morse
                 switch (letter)
                 {
                     case 'A':
@@ -187,42 +213,54 @@ namespace I114_pc51guf_Couteau_Suisse
                         break;
                 }
 
+                //séparation des lettres
                 phrase += " ";
             }
 
+            //si aucune phrase n'a été donne informer l'utilisateur qu'il y a une erreur
             if (phrase == "")
             {
                 phrase = "Valeur invalide, veuillez réessayer.";
             }
 
+            //retourner la phrase en morse
             return phrase;
         }
 
+        /// <summary>
+        /// Transforme un nombre d'une base (10, 8, 2) en une autre base (10, 8, 2)
+        /// </summary>
+        /// <returns>Le nombre choisi par l'utilisateur transformer dans la base choisi</returns>
         public static string ChangerBase()
         {
-            int valeuruser;
+            int valeuruser;         //valeur qui changera de base
 
-            double var1;
-            string var2 = "";
-            double var3 = 0;
+            double valeurUserCalc;  //valeuruser modifier pour les calcul
+            string apresDec = "";   //valeur après décimal -> autre
+            double enDec = 0;       //valeur après autre -> décimal
 
-            int i = 0;
+            int puissance = 0;      //valuer de la puissance
 
-            int truevaleur;
+            int truevaleur;         //valeur qui n'est pas en ASCII
 
-            string resultat;
+            string resultat;        //resultat à rendre
 
+            //prendre le choix de l'utilisateur
             int choixuser = Convert.ToInt32(TryToParse(Console.ReadLine()));
 
+            //regarde si le choix est valide et agis en conséquence
             if (choixuser <= 0 || choixuser >= 7)
             {
                 return "Valeur invalide veuillez réessayer";
             }
 
+            //demander une valuer à l'utilisateur
             Console.Write("Veuillez entrer une valeur dans la base choisi pour la changer dans l'autre base choisi:");
 
+            //récupérer la valeur de l'utilisateur
             valeuruser = Convert.ToInt32(TryToParse(Console.ReadLine()));
 
+            //vérifie que la valeur donnée est correct avec la base choisi
             foreach (char number in valeuruser.ToString())
             {
                 truevaleur = number - '0';
@@ -233,110 +271,140 @@ namespace I114_pc51guf_Couteau_Suisse
                 }
             }
 
-            var1 = valeuruser;
+            //prépare la valeur utilisateur qui pourra etre modifié
+            valeurUserCalc = valeuruser;
 
+            //envoyer vers la bonne conversion de bases
             switch (choixuser)
             {
-
                 case 1:// 10 -> 2
-                    while (var1 > 0)
+                    //calcul
+                    while (valeurUserCalc > 0)
                     {
-                        var2 += var1 % 2;
-                        var1 = (var1 - (var1 % 2)) / 2;
+                        apresDec += valeurUserCalc % 2;
+                        valeurUserCalc = (valeurUserCalc - (valeurUserCalc % 2)) / 2;
                     }
-                    resultat = String.Concat(var2.Reverse());
+
+                    //retourner reponse correct
+                    resultat = String.Concat(apresDec.Reverse());
                     return resultat;
                 case 2:// 10 -> 8
-                    while (var1 > 0)
+                    //calcul
+                    while (valeurUserCalc > 0)
                     {
-                        var2 += var1 % 8;
-                        var1 = (var1 - (var1 % 8)) / 8;
+                        apresDec += valeurUserCalc % 8;
+                        valeurUserCalc = (valeurUserCalc - (valeurUserCalc % 8)) / 8;
                     }
-                    resultat = String.Concat(var2.Reverse());
+                    //retourner reponse correct
+                    resultat = String.Concat(apresDec.Reverse());
                     return resultat;
                 case 3:// 8  -> 2
-                    foreach (int number in var1.ToString().Reverse())
+                    //calcul
+                    foreach (int number in valeurUserCalc.ToString().Reverse())
                     {
                         truevaleur = number - '0';
 
-                        var3 += truevaleur * Math.Pow(8, i);
-                        i++;
+                        enDec += truevaleur * Math.Pow(8, puissance);
+                        puissance++;
                     }
-                    var1 = var3;
-                    while (var1 > 0)
+                    //préparer suite calcul
+                    valeurUserCalc = enDec;
+
+                    //calcul
+                    while (valeurUserCalc > 0)
                     {
-                        var2 += var1 % 2;
-                        var1 = (var1 - (var1 % 2)) / 2;
+                        apresDec += valeurUserCalc % 2;
+                        valeurUserCalc = (valeurUserCalc - (valeurUserCalc % 2)) / 2;
                     }
-                    resultat = String.Concat(var2.Reverse());
+                    //retourner reponse correct
+                    resultat = String.Concat(apresDec.Reverse());
                     return resultat;
                 case 4:// 8  -> 10
+                    //calcul
                     foreach (int number in valeuruser.ToString().Reverse())
                     {
                         truevaleur = number - '0';
 
-                        var3 += truevaleur * Math.Pow(8, i);
-                        i++;
+                        enDec += truevaleur * Math.Pow(8, puissance);
+                        puissance++;
                     }
-                    return var3.ToString();
+                    //retourner reponse correct
+                    return enDec.ToString();
                 case 5:// 2  -> 8
-                    foreach (int number in var1.ToString().Reverse())
+                    //calcul
+                    foreach (int number in valeurUserCalc.ToString().Reverse())
                     {
                         truevaleur = number - '0';
 
-                        var3 += truevaleur * Math.Pow(2, i);
+                        enDec += truevaleur * Math.Pow(2, puissance);
 
-                        i++;
+                        puissance++;
                     }
-                    var1 = var3;
-                    while (var1 > 0)
+                    //préparer suite calcul
+                    valeurUserCalc = enDec;
+
+                    //calcul
+                    while (valeurUserCalc > 0)
                     {
-                        var2 += var1 % 8;
-                        var1 = (var1 - (var1 % 8)) / 8;
+                        apresDec += valeurUserCalc % 8;
+                        valeurUserCalc = (valeurUserCalc - (valeurUserCalc % 8)) / 8;
                     }
-                    resultat = String.Concat(var2.Reverse());
+                    //retourner reponse correct
+                    resultat = String.Concat(apresDec.Reverse());
                     return resultat;
                 case 6:// 2  -> 10
+                    //calcul
                     foreach (int number in valeuruser.ToString().Reverse())
                     {
                         truevaleur = number - '0';
 
-                        var3 += truevaleur * Math.Pow(2, i);
-                        i++;
+                        enDec += truevaleur * Math.Pow(2, puissance);
+                        puissance++;
                     }
-                    return var3.ToString();
+                    //retourner reponse correct
+                    return enDec.ToString();
                 default:
+                    //retourner un message d'erreur si le choix n'est pas une valeur correct
                     return "Valeur invalide veuillez réessayer";
             }
         }
 
+        /// <summary>
+        /// Cache un message secret dans un fichier stegano.txt dans "User\Document" ou decode un message secret dans un fichier txt dans "User\Document"
+        /// </summary>
         public static void Steganographie()
         {
-            string porteur;
+            string porteur;                 //message qui sera montré dans le fichier
 
-            string message;
+            string message;                 //message avant de le cacher
 
-            string messageCache = "";
+            string messageCache = "";       //message après être caché
 
-            string text;
+            string text;                    //texte à dechiffrer
 
-            string dechiffre;
+            string dechiffre;               //message dechiffré
 
-            string file;
+            string file;                    //fichier à lire
 
-            string morse;
+            string morse;                   //message en morse
 
+            //récupérer le chemin de User\Document
             string path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
+            //récupérer choix utilisateur
             int choixuser = Convert.ToInt32(TryToParse(Console.ReadLine()));
 
+            //envoyer à l'endroit choisi
             switch (choixuser)
             {
                 case 1:
+                    //récupérer message porteur et message à cacher
                     Console.WriteLine("Texte porteur (ce que l'on verra) :");
                     porteur = Console.ReadLine();
                     Console.WriteLine("Message secret à cacher (A-Z et espace) :");
                     message = Console.ReadLine();
+
+                    //si le message porteur est trop petit mettre un message d'erreur
                     if (porteur.Length < message.Length)
                     {
                         Console.WriteLine("Le texte porteur est trop court, veuillez réessayer");
@@ -376,6 +444,11 @@ namespace I114_pc51guf_Couteau_Suisse
             }
         }
 
+        /// <summary>
+        /// Transforme le morse normal en morse caché
+        /// </summary>
+        /// <param name="morse">message à cacher en morse</param>
+        /// <returns>message caché</returns>
         public static string MorseSecret(string morse)
         {
             string phrase = "";
@@ -405,6 +478,11 @@ namespace I114_pc51guf_Couteau_Suisse
             return phrase;
         }
 
+        /// <summary>
+        /// Transforme le morse caché en morse normal
+        /// </summary>
+        /// <param name="morse">message caché</param>
+        /// <returns>le message caché en morse normal</returns>
         public static string Decoder(string morse)
         {
             string phrase = "";
@@ -434,6 +512,11 @@ namespace I114_pc51guf_Couteau_Suisse
             return phrase;
         }
 
+        /// <summary>
+        /// Transforme un message en morse en un message en lettres majuscules
+        /// </summary>
+        /// <param name="valueUser">message en morse</param>
+        /// <returns>La phrase parfaitement reconstitué</returns>
         static string FormerPhrase(string valueUser)
         {
             string phrase = "";
@@ -468,6 +551,11 @@ namespace I114_pc51guf_Couteau_Suisse
             return phrasetrad;
         }
 
+        /// <summary>
+        /// transforme le morse en lettres
+        /// </summary>
+        /// <param name="valueUser">partie du message en morse</param>
+        /// <returns>la partie du message choisi en lettres</returns>
         static string Demorser(string valueUser)
         {
             string mot = "";
@@ -563,6 +651,11 @@ namespace I114_pc51guf_Couteau_Suisse
             return mot;
         }
 
+        /// <summary>
+        /// vérifie que l'utilisateur à mis un chiffre et non un texte
+        /// </summary>
+        /// <param name="user">valeur de l'utilisateur</param>
+        /// <returns>-1 si ce n'est pas un nombre sinon le nombre choisis par l'utilisateur</returns>
         public static string TryToParse(string user)
         {
             int nombre;      //Variable entière pour comparer à la valeur donné par l'utilisateur
